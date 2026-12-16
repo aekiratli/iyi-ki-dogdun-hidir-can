@@ -189,7 +189,7 @@
       <h3>🔊 Ses Bölümü</h3>
       <div class="sound-btns">
         <button class="btn" id="songBtn">🎶 Doğum günü şarkısı (profesyonel)</button>
-        <button class="btn" id="ttsBtn" style="background:#0ff">🗣️ Robot Amca'dan mesaj</button>
+        <button class="btn" id="ttsBtn" style="background:#0ff">🤖 Robot Amca'dan yazılı mesaj</button>
         <button class="btn" id="guestBtn" style="background:#f9f">🎤 ÖZEL KONUK MESAJI</button>
         <button class="btn" id="hornBtn" style="background:#afa">📯 Korna</button>
       </div>
@@ -288,7 +288,7 @@ function playSong() {
     beep(f, t, d * 0.95, 'sawtooth', 0.12);
     t += d * rnd(0.85, 1.2);                   // ritim de yamuk
   });
-  setTimeout(() => { fart(); say('ahh pardon'); }, t * 1000 + 200);
+  setTimeout(() => { fart(); }, t * 1000 + 200);
   return t;
 }
 
@@ -318,17 +318,6 @@ function boing() {
   g.gain.setValueAtTime(0.25, c.currentTime); g.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.35);
   o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.4);
 }
-
-// Tarayıcının kendi konuşma sentezi — kalın, yavaş "robot amca" sesi
-function say(text, pitch = 0.2, rate = 0.75) {
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'tr-TR'; u.pitch = pitch; u.rate = rate;
-  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
-  if (v) u.voice = v;
-  speechSynthesis.speak(u);
-}
-if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 
 /* ===================== 1. GİRİŞ ===================== */
 const noBtn = $('noBtn');
@@ -399,7 +388,7 @@ function showMain() {
   startAge();
   startPopups();
   startTitleFlash();
-  setTimeout(() => { playSong(); say(`İyi ki doğdun ${NAME}`, 0.1, 0.6); }, 400);
+  setTimeout(() => { playSong(); }, 400);
   $('main').classList.add('shake');
   setTimeout(() => $('main').classList.remove('shake'), 1300);
   setInterval(() => { $('main').classList.toggle('tilt', Math.random() < 0.3); }, 5000);
@@ -473,7 +462,7 @@ $('ttsBtn').onclick = () => {
   ];
   const l = pick(lines);
   $('soundMsg').textContent = '🤖 ' + l;
-  say(l, rnd(0, 0.3), rnd(0.6, 0.9));
+  beep(220, 0, 0.1); beep(330, 0.12, 0.1); beep(180, 0.24, 0.15);
 };
 $('guestBtn').onclick = () => {
   const a = $('guestAudio');
@@ -481,8 +470,8 @@ $('guestBtn').onclick = () => {
   a.play().then(() => {
     $('soundMsg').textContent = '🎤 Çok özel bir konuğumuz var...';
   }).catch(() => {
-    $('soundMsg').textContent = '🎤 Özel konuğumuz yoğunluktan gelemedi. Yerine kardeşi Robot Amca geldi.';
-    say(`Sevgili ${NAME}, doğum günün kutlu olsun. Bu mesaj, gelemeyen çok önemli biri adına okunmaktadır.`, 0.05, 0.65);
+    $('soundMsg').textContent = '🎤 Özel konuğumuz yoğunluktan gelemedi. Mesajı: "Doğum günün kutlu olsun ' + NAME + '."';
+    horn();
   });
 };
 
